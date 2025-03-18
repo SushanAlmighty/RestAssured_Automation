@@ -9,6 +9,7 @@ import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -34,6 +35,9 @@ public class UsersControllerWithTestContainerITest {
         // Arrange
 
         // Act
+        given()
+        .when()
+        .then();
 
         // Assert
     }
