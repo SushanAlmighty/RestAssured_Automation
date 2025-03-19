@@ -1,6 +1,7 @@
 package com.appsdeveloperblog.UsersService.ui;
 
 import com.appsdeveloperblog.UsersService.ui.model.User;
+import com.appsdeveloperblog.UsersService.ui.model.UserRest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.http.Header;
@@ -19,7 +20,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -38,7 +39,7 @@ public class UsersControllerWithTestContainerITest {
     @BeforeAll
     void setUp() {
         RestAssured.baseURI = "http://localhost";
-        RestAssured.port=8080;
+        RestAssured.port=port;
     }
 
     @Order(1)
@@ -59,14 +60,20 @@ public class UsersControllerWithTestContainerITest {
         User newUser = new User("Sergey","Kargopolov","test@test.com","123456789");
 
         // Act
-        given()
+       UserRest createdUser = given()
                 .headers(headers)
                 .body(newUser)
         .when()
                 .post("/users")
-        .then();
+        .then()
+                .extract()
+                .as(UserRest.class);
 
         // Assert
+        assertEquals(newUser.getFirstName(), createdUser.getFirstName());
+        assertEquals(newUser.getLastName(), createdUser.getLastName());
+        assertEquals(newUser.getEmail(), createdUser.getEmail());
+        assertNotNull(createdUser.getId());
     }
 
 }
