@@ -6,6 +6,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.http.Header;
 import io.restassured.http.Headers;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -60,20 +61,21 @@ public class UsersControllerWithTestContainerITest {
         User newUser = new User("Sergey","Kargopolov","test@test.com","123456789");
 
         // Act
-       UserRest createdUser = given()
+       Response response = given()
                 .headers(headers)
                 .body(newUser)
         .when()
                 .post("/users")
         .then()
                 .extract()
-                .as(UserRest.class);
+                .response();
 
         // Assert
-        assertEquals(newUser.getFirstName(), createdUser.getFirstName());
-        assertEquals(newUser.getLastName(), createdUser.getLastName());
-        assertEquals(newUser.getEmail(), createdUser.getEmail());
-        assertNotNull(createdUser.getId());
+        assertEquals(201, response.statusCode());
+        assertEquals(newUser.getFirstName(), response.jsonPath().getString("firstName"));
+        assertEquals(newUser.getLastName(), response.jsonPath().getString("lastName"));
+        assertEquals(newUser.getEmail(), response.jsonPath().getString("email"));
+        assertNotNull(response.jsonPath().getString("id"));
     }
 
 }
