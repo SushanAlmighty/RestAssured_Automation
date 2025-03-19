@@ -1,5 +1,9 @@
 package com.appsdeveloperblog.UsersService.ui;
 
+import com.appsdeveloperblog.UsersService.ui.model.User;
+import io.restassured.http.ContentType;
+import io.restassured.http.Header;
+import io.restassured.http.Headers;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -8,6 +12,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,9 +40,17 @@ public class UsersControllerWithTestContainerITest {
     @Test
     void testCreateUser_whenValidDetailsProvided_returnsCreatedUser() {
         // Arrange
+        Headers headers = new Headers(
+                new Header("Content-Type","application/json"),
+                new Header("Accept","application/json")
+        );
+
+        User newUser = new User("Sergey","Kargopolov","test@test.com","123456789");
 
         // Act
         given()
+                .headers(headers)
+                .body(newUser)
         .when()
         .then();
 
