@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -61,21 +63,18 @@ public class UsersControllerWithTestContainerITest {
         User newUser = new User("Sergey","Kargopolov","test@test.com","123456789");
 
         // Act
-       Response response = given()
+       given()
                 .headers(headers)
                 .body(newUser)
         .when()
                 .post("/users")
         .then()
-                .extract()
-                .response();
+               .statusCode(201)
+               .body("id", notNullValue())
+               .body("firstName",equalTo(newUser.getFirstName()))
+               .body("lastName",equalTo(newUser.getLastName()))
+               .body("email",equalTo(newUser.getEmail()));
 
-        // Assert
-        assertEquals(201, response.statusCode());
-        assertEquals(newUser.getFirstName(), response.jsonPath().getString("firstName"));
-        assertEquals(newUser.getLastName(), response.jsonPath().getString("lastName"));
-        assertEquals(newUser.getEmail(), response.jsonPath().getString("email"));
-        assertNotNull(response.jsonPath().getString("id"));
     }
 
 }
