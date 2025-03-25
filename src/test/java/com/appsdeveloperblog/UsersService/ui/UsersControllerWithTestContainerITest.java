@@ -3,6 +3,7 @@ package com.appsdeveloperblog.UsersService.ui;
 import com.appsdeveloperblog.UsersService.ui.model.User;
 import com.appsdeveloperblog.UsersService.ui.model.UserRest;
 import io.restassured.RestAssured;
+import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
@@ -42,7 +43,7 @@ public class UsersControllerWithTestContainerITest {
     @LocalServerPort
     private int port;
 
-    private final RequestLoggingFilter requestLoggingFilter = new RequestLoggingFilter();
+   private final RequestLoggingFilter requestLoggingFilter = new RequestLoggingFilter();
     private final ResponseLoggingFilter responseLoggingFilter = new ResponseLoggingFilter();
 
     @BeforeAll
@@ -50,6 +51,11 @@ public class UsersControllerWithTestContainerITest {
         RestAssured.baseURI = "http://localhost";
         RestAssured.port=port;
         RestAssured.filters(requestLoggingFilter, responseLoggingFilter);
+
+        RestAssured.requestSpecification = new RequestSpecBuilder()
+                .setContentType(ContentType.JSON)
+                .setAccept(ContentType.JSON)
+                .build();
     }
 
     @Order(1)
@@ -61,17 +67,12 @@ public class UsersControllerWithTestContainerITest {
     @Order(2)
     @Test
     void testCreateUser_whenValidDetailsProvided_returnsCreatedUser() {
-        // Arrange
-        Headers headers = new Headers(
-                new Header("Content-Type","application/json"),
-                new Header("Accept","application/json")
-        );
 
+        // Arrange
         User newUser = new User("Sergey","Kargopolov","test@test.com","123456789");
 
         // Act
        given()
-                .headers(headers)
                 .body(newUser)
         .when()
                 .post("/users")
