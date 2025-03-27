@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -43,7 +44,12 @@ public class UsersControllerWithTestContainerITest {
     @LocalServerPort
     private int port;
 
-   private final RequestLoggingFilter requestLoggingFilter = new RequestLoggingFilter();
+    private final String TEST_EMAIL = "test@test.com";
+    private final String TEST_PASSWORD = "123456789";
+    private String userId;
+    private String token;
+
+    private final RequestLoggingFilter requestLoggingFilter = new RequestLoggingFilter();
     private final ResponseLoggingFilter responseLoggingFilter = new ResponseLoggingFilter();
 
     @BeforeAll
@@ -69,7 +75,7 @@ public class UsersControllerWithTestContainerITest {
     void testCreateUser_whenValidDetailsProvided_returnsCreatedUser() {
 
         // Arrange
-        User newUser = new User("Sergey","Kargopolov","test@test.com","123456789");
+        User newUser = new User("Sergey","Kargopolov",TEST_EMAIL,TEST_PASSWORD);
 
         // Act
        given()
@@ -83,6 +89,29 @@ public class UsersControllerWithTestContainerITest {
                .body("lastName",equalTo(newUser.getLastName()))
                .body("email",equalTo(newUser.getEmail()));
 
+    }
+
+    @Test
+    @Order(3)
+    void testLogin_whenValidCredentialsProvided_returnsTokenAndUserIdHeaders() {
+        // Arrange
+        Map<String, String> credentials = new HashMap<>();
+        credentials.put("email", TEST_EMAIL);
+        credentials.put("password", TEST_PASSWORD);
+
+        // Act
+        Response response = given()
+                .body(credentials)
+        .when()
+                .post("/login");
+
+        this.userId = response.header("userId");
+        this.token = response.header("token");
+
+        // Assert
+        assertEquals(HttpStatus.OK.value(), response.statusCode());
+        assertNotNull(userId);
+        assertNotNull(token);
     }
 
 }
