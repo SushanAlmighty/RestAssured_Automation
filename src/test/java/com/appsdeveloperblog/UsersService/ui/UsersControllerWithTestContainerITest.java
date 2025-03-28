@@ -131,4 +131,16 @@ public class UsersControllerWithTestContainerITest {
                 .body("lastName", notNullValue());
     }
 
+    @Test
+    @Order(5)
+    void testGetUser_withMissingAuthHeader_returnsForbidden() {
+        given()
+                .pathParam("userId", this.userId)
+        .when()
+                .get("/users/{userId}")
+        .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+
 }
