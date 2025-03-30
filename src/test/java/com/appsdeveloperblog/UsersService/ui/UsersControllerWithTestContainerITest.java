@@ -143,4 +143,18 @@ public class UsersControllerWithTestContainerITest {
     }
 
 
+    @Test
+    @Order(6)
+    void testGetUsers_withValidTokenAndQueryParams_returnsPaginatedUsersList() {
+        given()
+                .header("Authorization", "Bearer " + this.token)
+                .queryParam("page", 1)
+                .queryParam("limit", 10)
+        .when()
+                .get("/users")
+        .then()
+                .statusCode(HttpStatus.OK.value())
+                .body("size()", equalTo(1));
+    }
+
 }
